@@ -1,0 +1,1 @@
+npm install && mkdir -p /opt/yt-dlp /opt/ffmpeg && curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -o /opt/yt-dlp/yt-dlp && chmod +x /opt/yt-dlp/yt-dlp && curl -L https://www.gyan.dev/ffmpeg/builds/ffmpeg-git-full-x64-static.zip -o /tmp/ffmpeg.zip && unzip -o /tmp/ffmpeg.zip -d /opt/ffmpeg

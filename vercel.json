@@ -1,0 +1,12 @@
+{
+  "builds": [
+    { "src": "public/index.html", "use": "static" },
+    { "src": "public/styles.css", "use": "static" },
+    { "src": "public/app.js", "use": "static" }
+  ],
+  "routes": [
+    { "src": "/api/(.*)", "dest": "http://localhost:3000/api/$1" },
+    { "src": "/(.*)", "dest": "public/$1" },
+    { "src": "/", "dest": "public/index.html" }
+  ]
+}
