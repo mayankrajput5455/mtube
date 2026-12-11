@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { margin: 0; background: #888; font-family: sans-serif; }
+    .frame { display: block; width: 390px; border: 0; background: #fff; }
+  </style>
+</head>
+<body>
+  <iframe class="frame" id="phone" src="/" width="390" height="844"></iframe>
+  <script>
+    const frame = document.getElementById('phone');
+    frame.addEventListener('load', () => {
+      const doc = frame.contentDocument;
+      const height = Math.min(doc.documentElement.scrollHeight, 20000);
+      frame.style.height = height + 'px';
+      const m = doc.createElement('meta');
+      document.title = 'phone ' + doc.documentElement.scrollWidth + 'x' + height;
+    });
+  </script>
+</body>
+</html>

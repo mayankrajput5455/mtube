@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5f7">
+  <meta name="description" content="MTUBE downloads YouTube videos at the highest available resolution with the best audio track muxed in. Every pixel. Every note.">
+  <title>MTUBE — Every pixel. Every note.</title>
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem('mtube-theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = saved === 'light' || saved === 'dark' ? saved : prefersDark ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#000000' : '#f5f5f7');
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#download">Skip to downloader</a>
+
+  <header class="global-nav" id="top">
+    <div class="nav-inner">
+      <a class="brand" href="#top">
+        <svg class="brand-mark" viewBox="0 0 18 18" aria-hidden="true">
+          <path d="M9 1.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15Zm-1.7 4.6a.7.7 0 0 1 1.06-.6l4.1 2.4a.7.7 0 0 1 0 1.2l-4.1 2.4a.7.7 0 0 1-1.06-.6V6.1Z" fill="currentColor"/>
+        </svg>
+        <span class="brand-word">MTUBE</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-category">Downloader</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#quality">Quality</a>
+        <a href="#audio">Audio</a>
+        <a href="#how">How it works</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span class="engine-status"><span class="engine-dot" aria-hidden="true"></span>Engine online</span>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark appearance" aria-pressed="false" title="Toggle appearance">
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M10 2.2v2M10 15.8v2M2.2 10h2M15.8 10h2M4.5 4.5l1.4 1.4M14.1 14.1l1.4 1.4M15.5 4.5l-1.4 1.4M5.9 14.1l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M16.4 12.3A6.9 6.9 0 0 1 7.7 3.6a7 7 0 1 0 8.7 8.7Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <a class="button button-primary nav-cta" href="#download" data-focus-url>Paste a link</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile">
+      <a href="#quality">Quality</a>
+      <a href="#audio">Audio</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+      <a class="mobile-nav-cta" href="#download" data-focus-url>Paste a link</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="download">
+      <div class="hero-inner">
+        <div class="hero-copy reveal">
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>High-fidelity YouTube downloader</p>
+          <h1>Every pixel.<br>Every note.</h1>
+          <p class="hero-lead">Download YouTube videos in the highest resolution available — with the complete audio track merged in. Nothing muted. Nothing downgraded.</p>
+
+          <form class="url-form" id="fetch-form" novalidate>
+            <label class="visually-hidden" for="url-input">YouTube video link</label>
+            <div class="url-field">
+              <svg class="url-icon" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M8.2 11.8 11.8 8.2M7.2 6.1l1.2-1.2a3.9 3.9 0 0 1 5.5 5.5l-1.2 1.2M12.8 13.9l-1.2 1.2a3.9 3.9 0 0 1-5.5-5.5l1.2-1.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              <input
+                id="url-input"
+                name="url"
+                type="url"
+                inputmode="url"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Paste a YouTube link"
+                aria-describedby="url-note hero-error"
+                required
+              >
+              <button class="paste-button" id="paste-button" type="button">Paste</button>
+              <button class="button button-primary fetch-button" id="fetch-button" type="submit">
+                <span class="button-label">Fetch video</span>
+                <span class="button-spinner" aria-hidden="true"></span>
+              </button>
+            </div>
+            <p class="form-note" id="url-note">youtube.com, youtu.be, Shorts and live replays. No account required.</p>
+            <p class="inline-error" id="hero-error" role="alert" hidden></p>
+          </form>
+
+          <ul class="hero-badges" aria-label="Downloader capabilities">
+            <li>Up to 8K</li>
+            <li>Best audio attached</li>
+            <li>No re-encode on video</li>
+          </ul>
+        </div>
+
+        <div class="hero-media reveal reveal-delay">
+          <figure class="media-frame">
+            <img id="hero-preview" src="/assets/hero-landscape.jpg" alt="A cinematic mountain landscape representing the video being downloaded" width="1600" height="1200">
+            <figcaption class="media-overlay">
+              <div class="media-topline">
+                <span class="media-chip">Source</span>
+                <span class="media-chip" id="hero-quality-chip">Up to 8K</span>
+              </div>
+              <div class="media-bottomline">
+                <div>
+                  <p class="media-caption" id="hero-media-title">Cinematic. Intact.</p>
+                  <p class="media-subcaption">Video + original audio, muxed</p>
+                </div>
+                <span class="play-chip" aria-hidden="true">
+                  <svg viewBox="0 0 20 20"><path d="M7.4 5.5v9l7.2-4.5-7.2-4.5Z" fill="currentColor"/></svg>
+                </span>
+              </div>
+            </figcaption>
+          </figure>
+
+          <div class="sound-note">
+            <div class="mini-wave" id="mini-wave" aria-hidden="true"></div>
+            <div class="sound-note-copy">
+              <strong>Best audio stream</strong>
+              <span>Muxed in, never left behind</span>
+            </div>
+            <span class="sound-note-check" aria-hidden="true">
+              <svg viewBox="0 0 20 20"><path d="m5.2 10.3 3 3 6.6-6.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="proof-strip" aria-label="Why MTUBE">
+      <div class="proof-inner">
+        <div class="proof-item">
+          <strong id="proof-resolution">8K</strong>
+          <span>Resolution ceiling</span>
+        </div>
+        <div class="proof-item">
+          <strong>1:1</strong>
+          <span>Best audio to video</span>
+        </div>
+        <div class="proof-item">
+          <strong>0</strong>
+          <span>Silent files delivered</span>
+        </div>
+        <div class="proof-item">
+          <strong>MP4<span class="proof-sep">/</span>WebM</strong>
+          <span>Maximum fidelity</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace" id="workspace" aria-labelledby="workspace-title" hidden>
+      <div class="workspace-inner">
+        <div class="section-heading reveal">
+          <p class="eyebrow">Step 02</p>
+          <h2 id="workspace-title">Choose your quality.</h2>
+          <p class="section-lead">The best available audio is attached to every video download. Pick the resolution that fits your screen.</p>
+        </div>
+
+        <div class="loading-panel" id="loading-panel" hidden aria-live="polite">
+          <div class="skeleton skeleton-thumb"></div>
+          <div class="skeleton-copy">
+            <div class="skeleton skeleton-line skeleton-line-lg"></div>
+            <div class="skeleton skeleton-line"></div>
+            <div class="skeleton-grid">
+              <div class="skeleton skeleton-card"></div>
+              <div class="skeleton skeleton-card"></div>
+              <div class="skeleton skeleton-card"></div>
+              <div class="skeleton skeleton-card"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="workspace-error" id="workspace-error" role="alert" hidden></div>
+
+        <div class="result-shell" id="result-shell" hidden>
+          <div class="video-summary">
+            <div class="summary-thumb-wrap">
+              <img class="summary-thumb" id="result-thumb" alt="" width="320" height="180">
+            </div>
+            <div class="summary-copy">
+              <p class="summary-kicker">Your video</p>
+              <h3 id="result-title">Video title</h3>
+              <p class="summary-meta" id="result-meta">Channel · Duration · Views</p>
+            </div>
+            <button class="quiet-link" id="new-link" type="button">New link</button>
+          </div>
+
+          <div class="configurator">
+            <div class="mode-row">
+              <div>
+                <p class="field-label">Container</p>
+                <div class="mode-switch" id="mode-switch" role="tablist" aria-label="Download format">
+                  <button class="mode-chip is-selected" type="button" role="tab" aria-selected="true" data-mode="fidelity">
+                    Maximum fidelity
+                    <span>WebM</span>
+                  </button>
+                  <button class="mode-chip" type="button" role="tab" aria-selected="false" data-mode="compatible">
+                    Plays everywhere
+                    <span>MP4</span>
+                  </button>
+                </div>
+              </div>
+              <p class="mode-note" id="mode-note">AV1 or VP9 video with original Opus audio. No re-encode.</p>
+            </div>
+
+            <p class="field-label quality-label">Resolution</p>
+            <div class="quality-grid" id="quality-grid" role="radiogroup" aria-label="Video resolution"></div>
+
+            <div class="audio-guarantee">
+              <span class="guarantee-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M4 14v-4M8 17V7M12 20V4M16 17V7M20 14v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <div>
+                <strong>Audio is never an afterthought.</strong>
+                <span id="audio-guarantee-text">The highest-bitrate audio stream is muxed into your file. No silent downloads, no downgraded sound.</span>
+              </div>
+              <span class="guarantee-badge" id="audio-badge">Opus</span>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <div class="selection-summary">
+              <p class="selection-title" id="selection-title">2160p · WebM</p>
+              <p class="selection-sub" id="selection-sub">AV1 + Opus · Estimated size</p>
+              <button class="audio-only-link" id="audio-only-button" type="button">Just need the sound? Download audio only <span aria-hidden="true">→</span></button>
+            </div>
+            <button class="button button-primary button-download" id="download-button" type="button">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0 3.2-3.2M10 12 6.8 8.8M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span id="download-button-label">Download 2160p</span>
+            </button>
+          </div>
+
+          <div class="progress-panel" id="progress-panel" hidden aria-live="polite">
+            <div class="progress-head">
+              <div class="progress-state">
+                <span class="progress-spinner" id="progress-spinner" aria-hidden="true"></span>
+                <span class="progress-stage" id="progress-stage">Preparing your download</span>
+              </div>
+              <span class="progress-percent" id="progress-percent">0%</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-label="Download progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
+              <span class="progress-fill" id="progress-fill"></span>
+            </div>
+            <div class="progress-detail">
+              <span id="progress-detail">Connecting to YouTube…</span>
+              <span id="progress-eta"></span>
+            </div>
+            <div class="progress-actions" id="progress-actions" hidden>
+              <p id="progress-complete-copy">Your download should begin automatically.</p>
+              <a class="button button-secondary" id="download-again" href="#">Download again</a>
+            </div>
+            <p class="inline-error" id="download-error" role="alert" hidden></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="product-tile product-tile-dark tile-photo-quality" id="quality">
+      <div class="tile-inner tile-split">
+        <div class="tile-copy reveal">
+          <p class="eyebrow eyebrow-on-dark">Resolution without negotiation</p>
+          <h2>From 360p<br>to 8K.</h2>
+          <p class="tile-lead">MTUBE inspects every video stream YouTube offers, then lets you choose the height you actually need. The finest audio track is attached automatically.</p>
+          <div class="tile-links">
+            <a class="text-link-on-dark" href="#download" data-focus-url>Try a link <span aria-hidden="true">›</span></a>
+            <span class="tile-note">Available resolutions vary by video.</span>
+          </div>
+        </div>
+
+        <div class="ladder-wrap reveal reveal-delay">
+          <div class="resolution-card" aria-label="Example resolution ladder">
+            <div class="resolution-head">
+              <span>Resolution</span>
+              <span>Audio</span>
+            </div>
+            <div class="resolution-row is-highlight">
+              <span class="resolution-value">4320p</span>
+              <span class="resolution-name">8K UHD</span>
+              <span class="resolution-audio">Opus</span>
+            </div>
+            <div class="resolution-row">
+              <span class="resolution-value">2160p</span>
+              <span class="resolution-name">4K UHD</span>
+              <span class="resolution-audio">Opus</span>
+            </div>
+            <div class="resolution-row">
+              <span class="resolution-value">1440p</span>
+              <span class="resolution-name">QHD</span>
+              <span class="resolution-audio">Opus</span>
+            </div>
+            <div class="resolution-row">
+              <span class="resolution-value">1080p</span>
+              <span class="resolution-name">Full HD</span>
+              <span class="resolution-audio">AAC</span>
+            </div>
+            <div class="resolution-row">
+              <span class="resolution-value">720p</span>
+              <span class="resolution-name">HD</span>
+              <span class="resolution-audio">AAC</span>
+            </div>
+            <div class="resolution-foot">
+              <span class="foot-dot" aria-hidden="true"></span>
+              Original audio is always included
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="product-tile product-tile-light" id="audio">
+      <div class="tile-inner tile-split audio-split">
+        <figure class="audio-visual audio-stage reveal">
+          <img class="audio-stage-img" src="/assets/studio-console.jpg" alt="An illuminated studio mixing console with rows of faders and knobs" width="2000" height="1333" loading="lazy">
+          <div class="audio-board">
+            <div class="audio-board-head">
+              <span class="media-chip media-chip-light">Audio stream</span>
+              <span class="audio-time">00:00 / 00:00</span>
+            </div>
+            <div class="large-wave" id="large-wave" aria-hidden="true"></div>
+            <div class="audio-board-foot">
+              <span>Opus</span>
+              <span>48 kHz</span>
+              <span>Stereo</span>
+              <span class="audio-board-status"><span class="engine-dot" aria-hidden="true"></span>Included</span>
+            </div>
+          </div>
+        </figure>
+
+        <div class="tile-copy reveal reveal-delay">
+          <p class="eyebrow">Audio, uninterrupted</p>
+          <h2>The soundtrack<br>stays.</h2>
+          <p class="tile-lead">A video without its audio is a slideshow. MTUBE fetches the best audio stream separately and muxes it into your file — so every download arrives complete.</p>
+          <ul class="feature-list">
+            <li><span class="feature-check" aria-hidden="true">✓</span>Best available audio stream, selected per video</li>
+            <li><span class="feature-check" aria-hidden="true">✓</span>No silent 4K files. No muted downloads.</li>
+            <li><span class="feature-check" aria-hidden="true">✓</span>Original stream muxed without re-encoding</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="how-section" id="how">
+      <div class="workspace-inner">
+        <div class="section-heading section-heading-center reveal">
+          <p class="eyebrow">How it works</p>
+          <h2>Three steps. No ceremony.</h2>
+          <p class="section-lead">Paste. Pick. Keep. The whole transaction is designed to stay out of the way.</p>
+        </div>
+
+        <div class="how-grid">
+          <article class="utility-card reveal">
+            <span class="step-number">01</span>
+            <span class="utility-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M9 15.5 15.5 9M8 11.5l-1.2 1.2a4.3 4.3 0 0 0 6.1 6.1l1.2-1.2M11.9 6.4l1.2-1.2a4.3 4.3 0 0 1 6.1 6.1l-1.2 1.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </span>
+            <h3>Paste a link</h3>
+            <p>Drop in a YouTube video, Shorts, or finished live replay. Playlists are intentionally ignored.</p>
+          </article>
+
+          <article class="utility-card reveal reveal-delay">
+            <span class="step-number">02</span>
+            <span class="utility-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="18.5" cy="12" r="1.5" fill="currentColor"/></svg>
+            </span>
+            <h3>Pick a quality</h3>
+            <p>See every available resolution and the true file size. The best audio track is attached by default.</p>
+          </article>
+
+          <article class="utility-card reveal reveal-delay-2">
+            <span class="step-number">03</span>
+            <span class="utility-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 4v10m0 0 3.4-3.4M12 14l-3.4-3.4M5 18.5h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <h3>Keep the file</h3>
+            <p>Your browser downloads a single, ready-to-play file. No app, no sign-in, no watermark.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="product-tile product-tile-dark-3 faq-section" id="faq">
+      <div class="workspace-inner faq-inner">
+        <div class="faq-heading reveal">
+          <p class="eyebrow eyebrow-on-dark">Good questions</p>
+          <h2>Before you<br>press download.</h2>
+          <p class="tile-lead">A small downloader with a simple rule: never deliver half the file.</p>
+        </div>
+
+        <div class="faq-list reveal reveal-delay">
+          <details>
+            <summary>What does “no audio compromise” mean?<span class="faq-plus" aria-hidden="true"></span></summary>
+            <p>YouTube serves high-resolution video and audio as separate streams. MTUBE always downloads the best audio stream alongside your chosen video and muxes them together. You never get a silent video, and on the fidelity path the original audio is copied without re-encoding.</p>
+          </details>
+          <details>
+            <summary>Why are some formats WebM and others MP4?<span class="faq-plus" aria-hidden="true"></span></summary>
+            <p>WebM is the fidelity-first path: AV1 or VP9 video with original Opus audio. MP4 is the compatibility path: H.264 video with AAC audio. Both are single files with sound included. The “Plays everywhere” mode shows only resolutions that are available in MP4.</p>
+          </details>
+          <details>
+            <summary>Can I download 8K?<span class="faq-plus" aria-hidden="true"></span></summary>
+            <p>If the source video is uploaded in 8K and YouTube exposes that stream, yes. The resolution ladder is generated from the video itself, so you only see qualities that actually exist.</p>
+          </details>
+          <details>
+            <summary>Are files stored on the server?<span class="faq-plus" aria-hidden="true"></span></summary>
+            <p>No library is kept. Each file is written to a temporary folder, sent to your browser, and removed automatically after the download window expires.</p>
+          </details>
+          <details>
+            <summary>Is this affiliated with YouTube?<span class="faq-plus" aria-hidden="true"></span></summary>
+            <p>No. MTUBE is an independent tool. Download only videos you own or have permission to save, and follow YouTube’s terms and local copyright law.</p>
+          </details>
+        </div>
+      </div>
+
+      <div class="final-cta final-cta-photo reveal">
+        <p class="eyebrow eyebrow-on-dark">Ready when you are</p>
+        <h2>Bring the whole file home.</h2>
+        <a class="button button-primary button-store" href="#download" data-focus-url>Download a video</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <a class="footer-brand" href="#top" aria-label="MTUBE home">
+          <svg class="brand-mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15Zm-1.7 4.6a.7.7 0 0 1 1.06-.6l4.1 2.4a.7.7 0 0 1 0 1.2l-4.1 2.4a.7.7 0 0 1-1.06-.6V6.1Z" fill="currentColor"/></svg>
+          <span>MTUBE</span>
+        </a>
+        <p class="footer-tagline">Every pixel. Every note.</p>
+      </div>
+
+      <div class="footer-columns">
+        <div class="footer-column">
+          <h2>Downloader</h2>
+          <a href="#download">Fetch a video</a>
+          <a href="#quality">Quality ladder</a>
+          <a href="#audio">Audio fidelity</a>
+          <a href="#how">How it works</a>
+        </div>
+        <div class="footer-column">
+          <h2>Answers</h2>
+          <a href="#faq">FAQ</a>
+          <a href="/api/health">Engine status</a>
+          <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noreferrer">Powered by yt-dlp</a>
+          <a href="https://ffmpeg.org" target="_blank" rel="noreferrer">Muxed by FFmpeg</a>
+        </div>
+        <div class="footer-column">
+          <h2>Good practice</h2>
+          <a href="#faq">Copyright</a>
+          <a href="#faq">Privacy</a>
+          <a href="#faq">Terms</a>
+          <span class="footer-muted">No accounts. No library.</span>
+        </div>
+        <div class="footer-column footer-column-wide">
+          <h2>About this tool</h2>
+          <p>MTUBE is a self-hosted downloader interface. It reads publicly available streams, merges video and audio locally, and deletes temporary files automatically.</p>
+          <p class="footer-photo-credit">Photography via Unsplash.</p>
+        </div>
+      </div>
+
+      <div class="footer-legal">
+        <p>Copyright © 2026 MTUBE. Not affiliated with YouTube or Google. Download only content you own or have permission to use.</p>
+        <p>Designed with restraint. Built for fidelity.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

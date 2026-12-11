@@ -1,0 +1,23 @@
+{
+  "name": "mtube",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A high-fidelity YouTube downloader with an Apple-inspired, photography-first interface.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node --check server.js"
+  },
+  "keywords": [
+    "youtube",
+    "downloader",
+    "yt-dlp",
+    "ffmpeg"
+  ],
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
