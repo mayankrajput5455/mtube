@@ -48,6 +48,14 @@ const progressCompleteCopy = $('#progress-complete-copy');
 const downloadAgain = $('#download-again');
 const downloadError = $('#download-error');
 const newLinkButton = $('#new-link');
+const resultDuration = $('#result-duration');
+const mobileDock = $('#mobile-dock');
+const dockProgress = $('#dock-progress');
+const dockProgressFill = $('#dock-progress-fill');
+const dockTitle = $('#dock-title');
+const dockSub = $('#dock-sub');
+const dockButton = $('#dock-button');
+const dockButtonLabel = $('#dock-button-label');
 const toast = $('#toast');
 
 const HERO_IMAGE = '/assets/hero-landscape.jpg';
@@ -63,6 +71,7 @@ const state = {
   jobId: null,
   pollTimer: null,
   toastTimer: null,
+  progress: { percent: 0, stage: '', detail: '' },
 };
 
 /* ------------------------------------------------------------------ */
@@ -180,7 +189,7 @@ const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(theme, persist) {
   document.documentElement.dataset.theme = theme;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', theme === 'dark' ? '#000000' : '#f5f5f7');
+  if (meta) meta.setAttribute('content', theme === 'dark' ? '#000000' : '#ffffff');
   if (themeToggle) {
     themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
     themeToggle.setAttribute(
@@ -337,6 +346,7 @@ async function handleFetch(event) {
   setFetchLoading(true);
   const previousMedia = state.media;
   state.media = null;
+  updateDock();
 
   if (workspace) workspace.hidden = false;
   if (loadingPanel) loadingPanel.hidden = false;
@@ -354,6 +364,7 @@ async function handleFetch(event) {
 
     if (loadingPanel) loadingPanel.hidden = true;
     if (resultShell) resultShell.hidden = false;
+    updateDock();
     if (workspace) {
       window.requestAnimationFrame(() => {
         workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -369,6 +380,7 @@ async function handleFetch(event) {
     } else if (workspace) {
       workspace.hidden = true;
     }
+    updateDock();
     setHeroError(error.message || 'The video could not be read. Try again.');
   } finally {
     setFetchLoading(false);
@@ -422,6 +434,10 @@ function renderResult() {
       resultThumb.onerror = null;
       resultThumb.src = HERO_IMAGE;
     };
+  }
+  if (resultDuration) {
+    resultDuration.textContent = media.durationText || '';
+    resultDuration.hidden = !media.durationText;
   }
 
   renderModes();
@@ -489,8 +505,17 @@ function renderQualities() {
 
     const meta = document.createElement('span');
     meta.className = 'q-meta';
+
+    const codec = document.createElement('span');
+    codec.className = 'q-codec';
     const audioBitrate = quality.audioBitrate ? ` ${quality.audioBitrate} kbps` : '';
-    meta.textContent = `${quality.container.toUpperCase()} · ${quality.codec} + ${quality.audioCodec}${audioBitrate} · ~${formatBytes(quality.sizeBytes)}`;
+    codec.textContent = `${quality.container.toUpperCase()} · ${quality.codec} + ${quality.audioCodec}${audioBitrate}`;
+
+    const size = document.createElement('span');
+    size.className = 'q-size';
+    size.textContent = `~${formatBytes(quality.sizeBytes)}`;
+
+    meta.append(codec, size);
 
     card.append(top, name, meta);
     card.addEventListener('click', () => {
@@ -557,6 +582,7 @@ function updateSelection() {
     if (selectionTitle) selectionTitle.textContent = 'Choose a resolution';
     if (selectionSub) selectionSub.textContent = 'Every download includes the best available audio.';
     if (downloadButton) downloadButton.disabled = true;
+    updateDock();
     return;
   }
 
@@ -569,6 +595,59 @@ function updateSelection() {
   }
   if (downloadButtonLabel) downloadButtonLabel.textContent = `Download ${quality.label}`;
   if (downloadButton) downloadButton.disabled = state.downloading;
+  updateDock();
+}
+
+function updateDock() {
+  if (!mobileDock) return;
+
+  const visible =
+    Boolean(state.media) &&
+    Boolean(workspace) &&
+    !workspace.hidden &&
+    Boolean(resultShell) &&
+    !resultShell.hidden;
+
+  mobileDock.hidden = !visible;
+  document.body.classList.toggle('has-mobile-dock', visible);
+  if (!visible) return;
+
+  const quality = currentQuality();
+  const progress = state.progress;
+
+  if (state.downloading) {
+    if (dockProgress) dockProgress.hidden = false;
+    if (dockProgressFill) dockProgressFill.style.width = `${progress.percent}%`;
+    if (dockTitle) dockTitle.textContent = progress.stage || 'Preparing download';
+    if (dockSub) {
+      const percent = `${Math.round(progress.percent)}%`;
+      dockSub.textContent = progress.detail ? `${percent} · ${progress.detail}` : percent;
+    }
+    if (dockButton) {
+      dockButton.disabled = true;
+      dockButton.classList.add('is-loading');
+    }
+    if (dockButtonLabel) dockButtonLabel.textContent = 'Downloading';
+    return;
+  }
+
+  if (dockProgress) dockProgress.hidden = true;
+  if (dockProgressFill) dockProgressFill.style.width = '0%';
+  if (dockButton) {
+    dockButton.disabled = !quality;
+    dockButton.classList.remove('is-loading');
+  }
+  if (dockButtonLabel) dockButtonLabel.textContent = 'Download';
+  if (dockTitle) {
+    dockTitle.textContent = quality
+      ? `${quality.label} · ${quality.container.toUpperCase()}`
+      : 'Choose a resolution';
+  }
+  if (dockSub) {
+    dockSub.textContent = quality
+      ? `${formatBytes(quality.sizeBytes)} · ${quality.audioCodec} audio`
+      : 'Pick a quality above';
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -633,12 +712,14 @@ function setDownloading(disabled) {
     card.disabled = disabled;
   });
   renderModes();
+  updateDock();
 }
 
 function hideProgress() {
   if (!progressPanel) return;
   clearTimeout(state.pollTimer);
   state.pollTimer = null;
+  state.progress = { percent: 0, stage: '', detail: '' };
   progressPanel.hidden = true;
   progressPanel.classList.remove('is-complete');
   progressActions.hidden = true;
@@ -650,6 +731,7 @@ function hideProgress() {
   progressDetail.textContent = 'Connecting to YouTube…';
   progressEta.textContent = '';
   downloadAgain.removeAttribute('href');
+  updateDock();
 }
 
 function stageLabel(job) {
@@ -684,6 +766,13 @@ function updateProgress(job) {
 
   const eta = cleanEta(job.eta);
   if (progressEta) progressEta.textContent = eta ? `${eta} remaining` : '';
+
+  state.progress = {
+    percent,
+    stage: stageLabel(job),
+    detail: detailBits.join('  ·  '),
+  };
+  updateDock();
 }
 
 function triggerBrowserDownload(jobId) {
@@ -817,6 +906,15 @@ if (audioOnlyButton) {
   });
 }
 
+if (dockButton) {
+  dockButton.addEventListener('click', () => {
+    if (state.downloading) return;
+    const quality = currentQuality();
+    if (!quality) return;
+    startDownload({ kind: 'video', mode: state.mode, height: quality.height });
+  });
+}
+
 /* ------------------------------------------------------------------ */
 /* Reset / new link                                                    */
 /* ------------------------------------------------------------------ */
@@ -848,6 +946,7 @@ function resetToStart() {
   if (heroMediaTitle) heroMediaTitle.textContent = 'Cinematic. Intact.';
   setFetchLoading(false);
   hideProgress();
+  updateDock();
 
   const hero = $('#download');
   hero?.scrollIntoView({ behavior: 'smooth', block: 'start' });

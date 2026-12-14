@@ -12,8 +12,27 @@ const execFileAsync = promisify(execFile);
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
-const YT_DLP = process.env.YT_DLP_PATH || 'yt-dlp';
-const DOWNLOAD_DIR = path.join(__dirname, 'downloads');
+const ROOT_DIR = path.join(__dirname, '..');
+const CLIENT_DIR = path.join(ROOT_DIR, 'client');
+const DOWNLOAD_DIR = path.join(ROOT_DIR, 'downloads');
+const BIN_DIR = path.join(ROOT_DIR, 'bin');
+
+function resolveBinary(name, envValue) {
+  if (envValue) return envValue;
+  const candidates =
+    process.platform === 'win32'
+      ? [`${name}.exe`]
+      : [name, `${name}_linux`, `${name}_linux_aarch64`];
+  for (const candidate of candidates) {
+    const localPath = path.join(BIN_DIR, candidate);
+    if (fs.existsSync(localPath)) return localPath;
+  }
+  return name;
+}
+
+const YT_DLP = resolveBinary('yt-dlp', process.env.YT_DLP_PATH);
+const FFMPEG = resolveBinary('ffmpeg', process.env.FFMPEG_PATH);
+const HAS_LOCAL_FFMPEG = FFMPEG !== 'ffmpeg';
 const INFO_TTL = 15 * 60 * 1000;
 const JOB_TTL = 45 * 60 * 1000;
 const MAX_ACTIVE_JOBS = 2;
@@ -28,7 +47,7 @@ app.use((req, res, next) => {
   next();
 });
 app.use(
-  express.static(path.join(__dirname, 'public'), {
+  express.static(CLIENT_DIR, {
     maxAge: '1h',
     setHeaders(res, filePath) {
       if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
@@ -110,6 +129,7 @@ function rateLimit(max, windowMs) {
 
 function ytBaseArgs() {
   const args = ['--no-playlist', '--no-warnings', '--socket-timeout', '20'];
+  if (HAS_LOCAL_FFMPEG) args.push('--ffmpeg-location', FFMPEG);
   if (process.env.YTDLP_COOKIES) args.push('--cookies', process.env.YTDLP_COOKIES);
   if (process.env.YTDLP_PROXY) args.push('--proxy', process.env.YTDLP_PROXY);
   if (process.env.YTDLP_EXTRACTOR_ARGS) {
@@ -772,15 +792,34 @@ app.get('/api/jobs/:id/file', (req, res) => {
 });
 
 app.get('/api/health', async (_req, res) => {
-  try {
-    const { stdout } = await execFileAsync(YT_DLP, ['--version'], {
-      timeout: 10000,
-      windowsHide: true,
+  const [ytResult, ffResult] = await Promise.allSettled([
+    execFileAsync(YT_DLP, ['--version'], { timeout: 10000, windowsHide: true }),
+    execFileAsync(FFMPEG, ['-version'], { timeout: 10000, windowsHide: true }),
+  ]);
+
+  if (ytResult.status === 'rejected') {
+    return res.status(503).json({
+      ok: false,
+      error: 'yt-dlp is not available. Run scripts/install-engine.sh during the build.',
     });
-    res.json({ ok: true, engine: 'yt-dlp', version: stdout.trim() });
-  } catch {
-    res.status(503).json({ ok: false, error: 'yt-dlp is not available.' });
   }
+  if (ffResult.status === 'rejected') {
+    return res.status(503).json({
+      ok: false,
+      error: 'FFmpeg is not available. It is required to merge video and audio.',
+    });
+  }
+
+  const version = ytResult.value.stdout.trim();
+  const ffmpegLine = ffResult.value.stdout.split('\n')[0] || '';
+  const ffmpegVersion = ffmpegLine.match(/ffmpeg version\s+(\S+)/i)?.[1] || 'available';
+
+  return res.json({
+    ok: true,
+    engine: 'yt-dlp',
+    version,
+    ffmpeg: ffmpegVersion,
+  });
 });
 
 /* ------------------------------------------------------------------ */
@@ -822,4 +861,5 @@ for (const name of fs.readdirSync(DOWNLOAD_DIR)) {
 app.listen(PORT, () => {
   console.log(`MTUBE is running at http://localhost:${PORT}`);
   console.log(`Using yt-dlp: ${YT_DLP}`);
+  console.log(`Using FFmpeg: ${FFMPEG}`);
 });

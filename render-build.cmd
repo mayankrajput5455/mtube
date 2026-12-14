@@ -49,4 +49,4 @@ request.on('error', (error) => {
 "
 
 :: Step 3: Start the server
-node server.js
+node server/server.js
